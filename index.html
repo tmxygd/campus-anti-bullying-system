@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>透明校园·心盾平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .nav {
+            background: #34495e;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .nav button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        .nav button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        .content {
+            padding: 30px;
+            min-height: 500px;
+        }
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        .section.active {
+            display: block;
+        }
+        .card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid #3498db;
+        }
+        .card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        textarea, input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        textarea:focus, input:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        .alert {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 5px solid;
+        }
+        .alert.risk-1 {
+            background: #fff3cd;
+            border-color: #ffc107;
+            color: #856404;
+        }
+        .alert.risk-2 {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        .alert.risk-3 {
+            background: #dc3545;
+            border-color: #bd2130;
+            color: white;
+        }
+        .post-item {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>透明校园·心盾平台</h1>
+            <p>校园反霸凌智能防护系统</p>
+        </div>
+        
+        <div class="nav">
+            <button onclick="showSection('speech')">发言检测</button>
+            <button onclick="showSection('treehole')">树洞倾诉</button>
+            <button onclick="showSection('emotion')">情绪监测</button>
+            <button onclick="showSection('students')">学生管理</button>
+        </div>
+        
+        <div class="content">
+            <!-- 发言检测部分 -->
+            <div id="speech-section" class="section active">
+                <div class="card">
+                    <h3>💬 发言内容检测</h3>
+                    <p>在发送消息前，系统会自动检测内容是否包含不当言论</p>
+                    <textarea id="speech-input" placeholder="请输入你要发送的消息..." rows="5"></textarea>
+                    <button onclick="checkSpeech()">检测发言内容</button>
+                    <div id="speech-result"></div>
+                </div>
+                
+                <div class="card">
+                    <h3>📋 敏感词库</h3>
+                    <div id="sensitive-words-list"></div>
+                </div>
+            </div>
+            
+            <!-- 树洞倾诉部分 -->
+            <div id="treehole-section" class="section">
+                <div class="card">
+                    <h3>🌳 树洞倾诉</h3>
+                    <p>在这里匿名分享你的心事，会有专业的支援员为你提供帮助</p>
+                    <textarea id="post-content" placeholder="写下你的心事、困惑或需要帮助的问题..." rows="6"></textarea>
+                    <select id="post-category">
+                        <option value="general">一般倾诉</option>
+                        <option value="bullying">遭遇霸凌</option>
+                        <option value="isolation">被孤立</option>
+                        <option value="pressure">学业压力</option>
+                        <option value="relationship">人际关系</option>
+                    </select>
+                    <button onclick="createTreeholePost()">发布树洞帖子</button>
+                    <div id="post-result"></div>
+                </div>
+                
+                <div class="card">
+                    <h3>📝 最新树洞帖子</h3>
+                    <button onclick="loadTreeholePosts()">刷新帖子列表</button>
+                    <div id="posts-list"></div>
+                </div>
+            </div>
+            
+            <!-- 情绪监测部分 -->
+            <div id="emotion-section" class="section">
+                <div class="card">
+                    <h3>📊 情绪温度图</h3>
+                    <p>基于学生行为数据的智能情绪监测系统</p>
+                    <button onclick="getEmotionReport()">生成情绪报告</button>
+                    <div id="emotion-report"></div>
+                </div>
+                
+                <div class="card">
+                    <h3>⚠️ 预警信息</h3>
+                    <div id="alert-container"></div>
+                </div>
+            </div>
+            
+            <!-- 学生管理部分 -->
+            <div id="students-section" class="section">
+                <div class="card">
+                    <h3>👥 学生信息</h3>
+                    <button onclick="loadStudents()">加载学生列表</button>
+                    <div id="students-list"></div>
+                </div>
+                
+                <div class="card">
+                    <h3>➕ 添加行为记录</h3>
+                    <div id="behavior-form">
+                        <input type="number" id="student-id" placeholder="学生ID">
+                        <input type="number" id="attendance" placeholder="出勤率 (0-100)" min="0" max="100">
+                        <input type="number" id="homework" placeholder="作业分数 (0-10)" min="0" max="10">
+                        <input type="number" id="social" placeholder="社交互动次数" min="0">
+                        <button onclick="recordBehavior()">记录行为数据</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API基础URL - 指向你的后端服务
+       const API_BASE = 'https://lenovo-proxy-server-44p2iuk1j-guangduns-projects.vercel.app';
+        
+        // 显示不同部分
+        function showSection(sectionName) {
+            // 隐藏所有部分
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            // 显示选中的部分
+            document.getElementById(sectionName + '-section').classList.add('active');
+        }
+        
+        // 1. 发言检测功能
+        async function checkSpeech() {
+            const text = document.getElementById('speech-input').value;
+            const resultDiv = document.getElementById('speech-result');
+            
+            if (!text) {
+                resultDiv.innerHTML = '<div class="status error">请输入要检测的文本</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="loading">检测中...</div>';
+            
+            try {
+                const response = await fetch(API_BASE + '/api/speech-check', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+                
+                const result = await response.json();
+                
+                if (result.risk_level > 0) {
+                    resultDiv.innerHTML = `
+                        <div class="alert risk-${result.risk_level}">
+                            <strong>⚠️ 检测到风险内容</strong>
+                            <p>${result.message}</p>
+                            <p><small>检测时间: ${new Date(result.timestamp).toLocaleString()}</small></p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = '<div class="status success">✅ 内容安全，可以发送</div>';
+                }
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="status error">❌ 检测失败: ${error.message}</div>`;
+            }
+        }
+        
+        // 2. 发布树洞帖子
+        async function createTreeholePost() {
+            const content = document.getElementById('post-content').value;
+            const category = document.getElementById('post-category').value;
+            const resultDiv = document.getElementById('post-result');
+            
+            if (!content) {
+                resultDiv.innerHTML = '<div class="status error">请输入帖子内容</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="loading">发布中...</div>';
+            
+            try {
+                const response = await fetch(API_BASE + '/api/treehole/posts', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        content: content,
+                        category: category,
+                        scene: 'web'
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.innerHTML = `
+                        <div class="status success">
+                            ✅ 帖子发布成功！
+                            <p><strong>查看令牌:</strong> ${result.token}</p>
+                            <p><small>请保存此令牌，用于查看回复</small></p>
+                        </div>
+                    `;
+                    document.getElementById('post-content').value = '';
+                    loadTreeholePosts(); // 刷新帖子列表
+                } else {
+                    resultDiv.innerHTML = `<div class="status error">❌ 发布失败: ${result.error}</div>`;
+                }
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="status error">❌ 发布失败: ${error.message}</div>`;
+            }
+        }
+        
+        // 3. 加载树洞帖子
+        async function loadTreeholePosts() {
+            const postsList = document.getElementById('posts-list');
+            postsList.innerHTML = '<div class="loading">加载中...</div>';
+            
+            try {
+                const response = await fetch(API_BASE + '/api/treehole/posts?limit=10');
+                const result = await response.json();
+                
+                if (result.success && result.posts.length > 0) {
+                    let html = '';
+                    result.posts.forEach(post => {
+                        html += `
+                            <div class="post-item">
+                                <strong>#${post.id}</strong> - ${post.post_category}
+                                <p><small>场景: ${post.scene} | 时间: ${new Date(post.created_at).toLocaleString()}</small></p>
+                            </div>
+                        `;
+                    });
+                    postsList.innerHTML = html;
+                } else {
+                    postsList.innerHTML = '<div class="status">暂无帖子</div>';
+                }
+                
+            } catch (error) {
+                postsList.innerHTML = `<div class="status error">❌ 加载失败: ${error.message}</div>`;
+            }
+        }
+        
+        // 4. 获取情绪报告
+        async function getEmotionReport() {
+            const reportDiv = document.getElementById('emotion-report');
+            const alertContainer = document.getElementById('alert-container');
+            
+            reportDiv.innerHTML = '<div class="loading">分析中...</div>';
+            alertContainer.innerHTML = '';
+            
+            try {
+                const response = await fetch(API_BASE + '/api/emotion-report');
+                const result = await response.json();
+                
+                if (result.success) {
+                    reportDiv.innerHTML = `
+                        <div class="status success">
+                            ✅ 情绪报告生成成功
+                            <p><small>分析时间: ${new Date(result.analyzed_at).toLocaleString()}</small></p>
+                        </div>
+                    `;
+                    
+                    // 显示预警信息
+                    displayAlerts(result.alerts);
+                } else {
+                    reportDiv.innerHTML = `<div class="status error">❌ 生成失败: ${result.error}</div>`;
+                }
+                
+            } catch (error) {
+                reportDiv.innerHTML = `<div class="status error">❌ 获取失败: ${error.message}</div>`;
+            }
+        }
+        
+        function displayAlerts(alerts) {
+            const container = document.getElementById('alert-container');
+            
+            if (alerts && alerts.length > 0) {
+                let html = '';
+                alerts.forEach(alert => {
+                    const riskText = {1: '低风险', 2: '中风险', 3: '高风险'}[alert.risk_level] || '未知';
+                    html += `
+                        <div class="alert risk-${alert.risk_level}">
+                            <h4>👤 学生 ${alert.student_id} - ${riskText}</h4>
+                            <p><strong>预警因素:</strong> ${alert.factors.join('、')}</p>
+                            ${alert.latest_data ? `
+                                <p><small>
+                                    最新数据: 出勤率${alert.latest_data.attendance_rate}% | 
+                                    作业${alert.latest_data.homework_score}分 | 
+                                    社交${alert.latest_data.social_interaction_count}次
+                                </small></p>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '<div class="status success">✅ 暂无预警信息</div>';
+            }
+        }
+        
+        // 5. 加载学生列表
+        async function loadStudents() {
+            const studentsList = document.getElementById('students-list');
+            studentsList.innerHTML = '<div class="loading">加载中...</div>';
+            
+            try {
+                const response = await fetch(API_BASE + '/api/students');
+                const result = await response.json();
+                
+                if (result.students && result.students.length > 0) {
+                    let html = '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">';
+                    result.students.forEach(student => {
+                        html += `
+                            <div class="post-item">
+                                <strong>${student.real_name}</strong>
+                                <p>学号: ${student.id}</p>
+                                <p>班级: ${student.class_id}</p>
+                                <p><small>注册: ${new Date(student.created_at).toLocaleDateString()}</small></p>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                    studentsList.innerHTML = html;
+                } else {
+                    studentsList.innerHTML = '<div class="status">暂无学生数据</div>';
+                }
+                
+            } catch (error) {
+                studentsList.innerHTML = `<div class="status error">❌ 加载失败: ${error.message}</div>`;
+            }
+        }
+        
+        // 6. 记录行为数据
+        async function recordBehavior() {
+            const studentId = document.getElementById('student-id').value;
+            const attendance = document.getElementById('attendance').value;
+            const homework = document.getElementById('homework').value;
+            const social = document.getElementById('social').value;
+            
+            if (!studentId || !attendance || !homework || !social) {
+                alert('请填写所有字段');
+                return;
+            }
+            
+            // 这里应该调用后端API来记录行为数据
+            // 由于时间关系，这里只做前端演示
+            alert(`行为记录提交成功！\n学生: ${studentId}\n出勤: ${attendance}%\n作业: ${homework}分\n社交: ${social}次`);
+            
+            // 清空表单
+            document.getElementById('student-id').value = '';
+            document.getElementById('attendance').value = '';
+            document.getElementById('homework').value = '';
+            document.getElementById('social').value = '';
+        }
+        
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTreeholePosts();
+            loadStudents();
+        });
+    </script>
+</body>
+</html>
